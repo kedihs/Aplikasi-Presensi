@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+{% block title %}Scan Presensi{% endblock %}
+{% block content %}
+
+<h1>📷 Silakan Lakukan Presensi Wajah</h1>
+
+<div style="text-align:center; margin-top: 30px;">
+  <video id="video" autoplay width="400" height="300" style="border: 2px solid #ccc; border-radius: 10px;"></video>
+  <canvas id="canvas" width="400" height="300" style="display:none;"></canvas>
+
+  <div id="status" style="margin-top: 20px; font-size: 18px; font-weight: bold;"></div>
+</div>
+
+<script>
+  async function startCamera(videoElementId) {
+    try {
+      const video = document.getElementById(videoElementId);
+      const savedCameraId = localStorage.getItem('selectedCameraId');
+      let constraints = { video: true };
+
+      if (savedCameraId) {
+        constraints = { video: { deviceId: { exact: savedCameraId } } };
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      video.srcObject = stream;
+    } catch (error) {
+      alert("❌ Gagal mengakses kamera: " + error.message);
+    }
+  }
+
+  startCamera('video');
+
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const statusText = document.getElementById('status');
+  const context = canvas.getContext('2d');
+
+  function scanWajah() {
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageData = canvas.toDataURL('image/jpeg');
+
+    fetch('/scan/process', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: imageData })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === 'success') {
+        statusText.innerText = `✅ ${data.nama} berhasil presensi`;
+        statusText.style.color = 'green';
+
+        const greeting = `Hai ${data.nama_panggilan}`;
+        const speech = new SpeechSynthesisUtterance(greeting);
+        speech.lang = 'id-ID';
+        window.speechSynthesis.speak(speech);
+      } else {
+        statusText.innerText = "❌ Wajah tidak dikenali. Ulangi.";
+        statusText.style.color = 'red';
+      }
+    })
+    .catch(() => {
+      statusText.innerText = "❌ Terjadi kesalahan.";
+      statusText.style.color = 'red';
+    });
+  }
+
+  setInterval(scanWajah, 3000);
+</script>
+
+{% endblock %}

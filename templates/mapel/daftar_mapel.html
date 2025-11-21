@@ -1,0 +1,31 @@
+{% extends 'layout.html' %}
+{% block title %}Data Mapel{% endblock %}
+{% block content %}
+
+<h1>📚 Daftar Mata Pelajaran</h1>
+
+<form action="/mapel/tambah" method="POST" style="margin-bottom: 20px;">
+  <input type="text" name="nama" placeholder="Nama Mapel" required>
+  <button type="submit" class="btn-blue">➕ Tambah Mapel</button>
+</form>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr>
+    <th>Kode</th>
+    <th>Nama Mapel</th>
+    <th>Aksi</th>
+  </tr>
+  {% for m in mapel %}
+  <tr>
+    <td>{{ m.kode }}</td>
+    <td>{{ m.nama }}</td>
+    <td>
+      <form action="/mapel/hapus/{{ m.id }}" method="POST" onsubmit="return confirm('Hapus mapel ini?')">
+        <button type="submit">🗑️ Hapus</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

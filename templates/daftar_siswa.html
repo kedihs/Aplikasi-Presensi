@@ -1,0 +1,58 @@
+{% extends 'layout.html' %}
+{% block title %}Daftar Siswa{% endblock %}
+{% block content %}
+
+<h1>📋 Daftar Siswa</h1>
+
+<form method="GET" action="/siswa" style="margin-bottom: 20px;">
+  <label for="kelas">Pilih Kelas:</label>
+  <select name="kelas" id="kelas" onchange="this.form.submit()">
+    {% for k in kelas_list %}
+      <option value="{{ k }}" {% if k == selected_kelas %}selected{% endif %}>{{ k }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nama Lengkap</th>
+            <th>Nama Panggilan</th>
+            <th>Kelas</th>
+            <th>Foto</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if siswa|length == 0 %}
+        <tr>
+            <td colspan="6"><em>Belum ada siswa di kelas ini.</em></td>
+        </tr>
+        {% endif %}
+        
+        {% for s in siswa %}
+        <tr>
+            <td>{{ s.id_siswa }}</td>
+            <td>{{ s.nama }}</td>
+            <td>{{ s.nama_panggilan}}</td>
+            <td>{{ s.kelas }}</td>
+            <td>
+                {% if s.foto_path %}
+                <img src="/{{ s.foto_path }}" width="60">
+                {% else %}
+                <span><i>Tidak ada</i></span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('edit_siswa', id_siswa=s.id_siswa) }}" class="btn-edit">✏️ Edit</a>
+                <form action="{{ url_for('hapus_siswa', id_siswa=s.id_siswa) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus siswa ini?')">
+                    <button type="submit" class="btn-delete">🗑️ Hapus</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

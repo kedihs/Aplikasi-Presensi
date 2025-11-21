@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+{% block title %}Cetak Laporan{% endblock %}
+{% block content %}
+
+<h2>📄 Cetak Laporan</h2>
+
+<form method="get" action="/laporan" id="filterForm">
+  <label>Jenis Laporan:</label>
+  <select name="jenis" id="jenisSelect">
+    <option value="presensi" {% if jenis_laporan=='presensi' %}selected{% endif %}>Presensi</option>
+    <option value="nilai" {% if jenis_laporan=='nilai' %}selected{% endif %}>Nilai</option>
+    <option value="nilai_sikap" {% if jenis_laporan=='nilai_sikap' %}selected{% endif %}>Nilai Sikap</option>
+  </select>
+
+  &nbsp;&nbsp;
+  <label>Kelas:</label>
+  <select name="kelas">
+    {% for k in kelas_list %}
+      <option value="{{ k }}" {% if k==kelas %}selected{% endif %}>{{ k }}</option>
+    {% endfor %}
+  </select>
+
+  &nbsp;&nbsp;
+  <label>Periode:</label>
+  <select name="periode_type" id="periodeType" onchange="togglePeriodeInputs()">
+    <option value="bulan" {% if periode_type=='bulan' %}selected{% endif %}>Per Bulan</option>
+    <option value="semester" {% if periode_type=='semester' %}selected{% endif %}>Per Semester</option>
+  </select>
+
+  <span id="input-bulan" style="margin-left:10px; {% if periode_type!='bulan' %}display:none;{% endif %}">
+    <label>Bulan:</label>
+    <select name="periode_value">
+      {% for kode, nama in bulan_nama.items() %}
+        <option value="{{ kode }}" {% if periode_value==kode %}selected{% endif %}>{{ nama }}</option>
+      {% endfor %}
+    </select>
+  </span>
+
+  <span id="input-semester" style="margin-left:10px; {% if periode_type!='semester' %}display:none;{% endif %}">
+    <label>Semester:</label>
+    <select name="periode_value">
+      <option value="1" {% if periode_value=='1' %}selected{% endif %}>Semester 1 (Juli - Des)</option>
+      <option value="2" {% if periode_value=='2' %}selected{% endif %}>Semester 2 (Jan - Jun)</option>
+    </select>
+  </span>
+
+  {% if mapel_list %}
+    &nbsp;&nbsp;
+    <span id="mapel-select" style="{% if jenis_laporan not in ['nilai', 'nilai_sikap'] %}display:none;{% endif %}">
+      <label>Mapel:</label>
+      <select name="mapel">
+        {% for m in mapel_list %}
+          <option value="{{ m['id'] }}" {% if m['id']|string==mapel|string %}selected{% endif %}>{{ m['nama'] }}</option>
+        {% endfor %}
+      </select>
+    </span>
+  {% endif %}
+
+  &nbsp;&nbsp;
+  <button type="submit" class="btn-blue">Tampilkan Preview</button>
+</form>
+
+<hr>
+
+{% if preview %}
+  <h3>Preview: {{ jenis_laporan|replace('_',' ')|capitalize }} - {{ preview.label }}</h3>
+
+  {% if jenis_laporan=='presensi' %}
+    <table border="1" cellpadding="6" cellspacing="0">
+      <thead>
+        <tr><th>No</th><th>Nama</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th></tr>
+      </thead>
+      <tbody>
+        {% for r in preview.rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.nama }}</td>
+          <td>{{ r.hadir }}</td>
+          <td>{{ r.izin }}</td>
+          <td>{{ r.sakit }}</td>
+          <td>{{ r.alpa }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  {% elif jenis_laporan=='nilai' %}
+    <table border="1" cellpadding="6" cellspacing="0">
+      <thead>
+        <tr><th>No</th><th>Nama</th><th>Harian</th><th>Sumatif</th><th>PTS</th><th>PAS</th></tr>
+      </thead>
+      <tbody>
+        {% for r in preview.rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.nama }}</td>
+          <td>{{ r.harian }}</td>
+          <td>{{ r.sumatif }}</td>
+          <td>{{ r.pts }}</td>
+          <td>{{ r.pas }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  {% elif jenis_laporan=='nilai_sikap' %}
+    <table border="1" cellpadding="6" cellspacing="0">
+      <thead>
+        <tr><th>No</th><th>Nama</th><th>Sikap Spiritual</th><th>Sikap Sosial</th></tr>
+      </thead>
+      <tbody>
+        {% for r in preview.rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.nama }}</td>
+          <td>{{ r.sikap_spiritual or '-' }}</td>
+          <td>{{ r.sikap_sosial or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <form method="post" action="/laporan/cetak_pdf" style="margin-top:12px;">
+    <input type="hidden" name="jenis" value="{{ jenis_laporan }}">
+    <input type="hidden" name="periode_type" value="{{ periode_type }}">
+    <input type="hidden" name="periode_value" value="{{ periode_value }}">
+    <input type="hidden" name="kelas" value="{{ kelas }}">
+    <input type="hidden" name="mapel" value="{{ mapel }}">
+    <button type="submit" class="btn-blue">⬇️ Cetak PDF</button>
+  </form>
+{% else %}
+  <p><i>Gunakan filter di atas untuk menampilkan preview laporan.</i></p>
+{% endif %}
+
+<script>
+function togglePeriodeInputs() {
+  const type = document.querySelector('[name=periode_type]').value;
+  document.getElementById('input-bulan').style.display = type === 'bulan' ? '' : 'none';
+  document.getElementById('input-semester').style.display = type === 'semester' ? '' : 'none';
+}
+
+document.getElementById('jenisSelect').addEventListener('change', function(){
+  const v = this.value;
+  document.getElementById('mapel-select').style.display = (v === 'nilai' || v === 'nilai_sikap') ? '' : 'none';
+});
+
+togglePeriodeInputs();
+</script>
+
+{% endblock %}

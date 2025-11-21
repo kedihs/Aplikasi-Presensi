@@ -1,0 +1,350 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    display: flex;
+    background: #f1f4f9;
+    color: #2c3e50;
+}
+
+.container {
+    display: flex;
+    width: 100%;
+}
+
+.sidebar {
+    width: 220px;
+    background: #2c3e50;
+    color: white;
+    height: 100vh;
+    position: fixed;
+    padding: 20px 0;
+}
+
+.sidebar h2 {
+    font-size: 20px;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #ffffff
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin: 10px 0;
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    display: block;
+    padding: 10px 20px;
+    background: #34495e;
+    border-left: 4px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.sidebar ul li a:hover {
+    background: #1abc9c;
+    border-left: 4px solid #fff;
+}
+
+.main {
+    margin-left: 220px;
+    padding: 30px;
+    flex: 1;
+    background: #f1f4f9;
+}
+
+h1, h2, h3 {
+    color: #2c3e50;
+}
+
+form label {
+    display: block;
+    margin-top: 15px;
+}
+
+form input, form select, form button {
+    padding: 10px;
+    margin-top: 5px;
+    width: 300px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+form button {
+    background: #3498db;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+form button:hover {
+    background: #2980b9;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: center;
+}
+
+table th {
+    background: #3498db;
+    color: white;
+    font-weight: bold;
+}
+
+table td {
+    background: #ffffff;
+    border-top: 1px solid #ddd;
+}
+
+.alert {
+    background: #f1c40f;
+    color: #000;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 20px;
+}
+
+.btn-edit, .btn-delete {
+    padding: 6px 12px;
+    margin-right: 5px;
+    border: none;
+    text-decoration: none;
+    color: white;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-edit {
+    background-color: #3498db;
+}
+
+.btn-delete {
+    background-color: #e74c3c;
+}
+
+.btn-edit:hover {
+    background-color: #2980b9;
+}
+
+.btn-delete:hover {
+    background-color: #c0392b;
+}
+
+.filter-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.rekap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: center;
+}
+
+.rekap-table thead th {
+  background-color: #3498db;
+  color: white;
+  padding: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.rekap-table td, .rekap-table th {
+  border: 1px solid #ccc;
+  padding: 6px;
+}
+
+.hadir {
+  background-color: #d4edda;
+  color: #155724;
+  font-weight: bold;
+}
+
+.tidak-hadir {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.form-small {
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    background-color: #3498db;
+    color: white;
+    cursor: pointer;
+}
+
+.btn-small:hover {
+    background-color: #2980b9;
+}
+
+.btn-small.blue {
+    background-color: #1abc9c;
+}
+
+.btn-small.blue:hover {
+    background-color: #16a085;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 6px;
+    text-align: center;
+}
+
+.btn-blue {
+    background-color: #3498db;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-blue:hover {
+    background-color: #2980b9;
+}
+
+.btn-grey {
+  background-color: #bdc3c7;
+  color: black;
+  padding: 8px 14px;
+  text-decoration: none;
+  border-radius: 4px;
+  margin-left: 10px;
+}
+.btn-grey:hover {
+  background-color: #95a5a6;
+}
+
+h1 {
+  text-align: center;
+  color: #2c3e50;
+}
+
+.sidebar-footer {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    font-size: 13px;
+    color: #ccc;
+}
+.sidebar hr {
+    border: none;
+    border-top: 1px solid #555;
+    margin: 20px 0 10px;
+}
+
+.btn-red {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.btn-red:hover {
+  background-color: #c0392b;
+}
+
+.profile-container {
+  position: relative; /* sangat penting: sebagai anchor untuk position absolute */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px;
+  
+}
+
+.profile-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.profile-pic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.arrow {
+  font-size: 12px;
+}
+
+.dropdown-content {
+  position: absolute; /* ⬅ ini penting */
+  top: 100%; /* muncul tepat di bawah profile-info */
+  right: 0; /* sejajarkan ke kanan */
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  padding: 6px 0;
+  display: none;
+  z-index: 100;
+  min-width: 150px;
+}
+
+.dropdown-content a {
+  display: block;
+  padding: 8px 16px;
+  text-decoration: none;
+  color: #333;
+  white-space: nowrap;
+}
+
+.dropdown-content a:hover {
+  background-color: #f2f2f2;
+}

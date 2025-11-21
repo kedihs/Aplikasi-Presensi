@@ -1,0 +1,50 @@
+{% extends 'layout.html' %}
+{% block title %}Rekap Nilai{% endblock %}
+
+{% block content %}
+<h1>📊 Rekap Nilai Siswa</h1>
+
+<form method="GET" action="/rekap_nilai" style="margin-bottom: 20px;">
+  <label><strong>Kelas:</strong></label>
+  <select name="kelas" onchange="this.form.submit()">
+    {% for kls in kelas_list %}
+      <option value="{{ kls }}" {% if kls == selected_kelas %}selected{% endif %}>{{ kls }}</option>
+    {% endfor %}
+  </select>
+
+  &nbsp;&nbsp;
+
+  <label><strong>Semester:</strong></label>
+  <select name="semester" onchange="this.form.submit()">
+    <option value="1" {% if selected_semester == 1 %}selected{% endif %}>Semester 1</option>
+    <option value="2" {% if selected_semester == 2 %}selected{% endif %}>Semester 2</option>
+  </select>
+</form>
+
+{% if hasil_nilai %}
+<table border="1" cellpadding="5" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Nama Siswa</th>
+      <th>Nilai Harian (Rata-rata)</th>
+      <th>Sumatif Harian (Rata-rata)</th>
+      <th>PTS</th>
+      <th>PAS</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for data in hasil_nilai %}
+    <tr>
+      <td>{{ data.nama }}</td>
+      <td>{{ data.nilai_harian }}</td>
+      <td>{{ data.nilai_sumatif }}</td>
+      <td>{{ data.pts }}</td>
+      <td>{{ data.pas }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p><i>Tidak ada data nilai ditemukan untuk kelas dan semester ini.</i></p>
+{% endif %}
+{% endblock %}

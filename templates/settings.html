@@ -1,0 +1,55 @@
+<!-- templates/settings.html -->
+{% extends 'layout.html' %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h2>⚙️ Pengaturan</h2>
+<form method="POST">
+    <label for="tahun_ajaran">Tahun Ajaran:</label><br>
+    <input type="text" name="tahun_ajaran" value="{{ tahun }}" required><br><br>
+    <button type="submit">💾 Simpan Tahun Ajaran</button>
+</form>
+
+<hr>
+<h3>🗑️ Reset Data Kehadiran</h3>
+<p>Fitur ini akan menghapus seluruh data presensi yang tersimpan.</p>
+
+<form action="{{ url_for('reset_presensi') }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus semua data kehadiran?')">
+  <button type="submit" class="btn-red">Reset Presensi</button>
+</form>
+
+
+<hr>
+<h3>🎥 Pilih Kamera</h3>
+<label for="cameraSelect">Kamera yang digunakan:</label><br>
+<select id="cameraSelect"></select>
+<p id="cameraStatus" style="color: green; font-size: 14px;"></p>
+
+<script>
+  async function loadCameras() {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoDevices = devices.filter(device => device.kind === 'videoinput');
+    const select = document.getElementById('cameraSelect');
+    select.innerHTML = '';
+
+    videoDevices.forEach((device, index) => {
+      const option = document.createElement('option');
+      option.value = device.deviceId;
+      option.text = device.label || `Kamera ${index + 1}`;
+      select.appendChild(option);
+    });
+
+    // Load saved camera
+    const savedCamera = localStorage.getItem('selectedCameraId');
+    if (savedCamera) {
+      select.value = savedCamera;
+    }
+
+    select.addEventListener('change', () => {
+      localStorage.setItem('selectedCameraId', select.value);
+      document.getElementById('cameraStatus').innerText = "✅ Kamera disimpan!";
+    });
+  }
+
+  loadCameras();
+</script>
+{% endblock %}

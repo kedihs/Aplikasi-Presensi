@@ -1,0 +1,196 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .dashboard-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #f0f8ff, #e6f7ff);
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    padding: 15px;
+    text-align: center;
+    transition: 0.3s;
+  }
+
+  .card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .card h3 {
+    margin: 5px 0;
+    font-size: 18px;
+    color: #2c3e50;
+  }
+
+  .card p {
+    font-size: 26px;
+    font-weight: bold;
+    color: #3498db;
+  }
+
+  .charts-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  canvas {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+
+  @media (max-width: 768px) {
+    .charts-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Dashboard</h2>
+    <div class="profile-container">
+        <div class="profile-info" onclick="toggleDropdown()" style="cursor:pointer;">
+            <img src="{{ url_for('static', filename='img/default_user.png') }}" class="profile-pic" alt="User" style="width: 30px; border-radius: 50%;">
+            <span>{{ session['username'] }}</span>
+            <span class="arrow">&#9662;</span>
+        </div>
+        <div class="dropdown-content" id="profileDropdown" style="display:none; position:absolute; right:0; background:#fff; border:1px solid #ccc; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+            <a href="{{ url_for('ubah_akun') }}" style="display:block; padding:8px;">⚙️ Ubah Akun</a>
+            <a href="{{ url_for('logout') }}" style="display:block; padding:8px;">🚪 Logout</a>
+        </div>
+    </div>
+</div>
+
+<h2>
+<form method="get" action="/">
+    <label for="semester">Pilih Semester:</label>
+    <select name="semester" id="semester" onchange="this.form.submit()">
+      <option value="1" {% if semester == 1 %}selected{% endif %}>Semester 1</option>
+      <option value="2" {% if semester == 2 %}selected{% endif %}>Semester 2</option>
+    </select>
+</form>
+</h2>
+
+<div class="dashboard-container">
+  <div class="cards-container">
+    <div class="card">
+      <h3>👥 Jumlah Siswa</h3>
+      <p>{{ jumlah_siswa or 0 }}</p>
+    </div>
+    <div class="card">
+      <h3>🏫 Jumlah Kelas</h3>
+      <p>{{ jumlah_kelas or 0 }}</p>
+    </div>
+    <div class="card">
+      <h3>📚 Jumlah Mapel</h3>
+      <p>{{ jumlah_mapel or 0 }}</p>
+    </div>
+    <div class="card">
+      <h3>📈 Rata-rata Hadir</h3>
+      <p>{{ rata_hadir or 0 }}%</p>
+    </div>
+  </div>
+
+  <div class="charts-container">
+    <div>
+      <canvas id="chartKetidakhadiran"></canvas>
+    </div>
+    <div>
+      <canvas id="chartRataNilai"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+const ketidakhadiranLabels = {{ bulan_labels | default([]) | tojson }};
+const izinData = {{ izin_data | default([]) | tojson }};
+const sakitData = {{ sakit_data | default([]) | tojson }};
+const alpaData = {{ alpa_data | default([]) | tojson }};
+
+const ctx1 = document.getElementById('chartKetidakhadiran').getContext('2d');
+new Chart(ctx1, {
+  type: 'bar',
+  data: {
+    labels: ketidakhadiranLabels,
+    datasets: [
+      { label: 'Izin', data: izinData, backgroundColor: '#3498db' },
+      { label: 'Sakit', data: sakitData, backgroundColor: '#f1c40f' },
+      { label: 'Alpa', data: alpaData, backgroundColor: '#e74c3c' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      title: { display: true, text: 'Grafik Ketidakhadiran Siswa' }
+    },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+
+const kelasLabels = {{ kelas_labels | default([]) | tojson }};
+const nilaiHarian = {{ nilai_harian_data | default([]) | tojson }};
+const nilaiSumatif = {{ nilai_sumatif_data | default([]) | tojson }};
+const nilaiPTS = {{ nilai_pts_data | default([]) | tojson }};
+const nilaiPAS = {{ nilai_pas_data | default([]) | tojson }};
+
+const ctx2 = document.getElementById('chartRataNilai').getContext('2d');
+new Chart(ctx2, {
+  type: 'bar',
+  data: {
+    labels: kelasLabels,
+    datasets: [
+      { label: 'Harian', data: nilaiHarian, backgroundColor: '#1abc9c' },
+      { label: 'Sumatif', data: nilaiSumatif, backgroundColor: '#3498db' },
+      { label: 'PTS', data: nilaiPTS, backgroundColor: '#9b59b6' },
+      { label: 'PAS', data: nilaiPAS, backgroundColor: '#e67e22' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      title: { display: true, text: 'Rata-rata Nilai per Kelas (Semester ' + {{ semester }} + ')' }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        suggestedMax: 100
+      }
+    }
+  }
+});
+
+function toggleDropdown() {
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+}
+
+window.addEventListener('click', function(e) {
+  const profile = document.querySelector('.profile-container');
+  const dropdown = document.getElementById('profileDropdown');
+  if (!profile.contains(e.target)) {
+    dropdown.style.display = 'none';
+  }
+});
+</script>
+
+{% endblock %}

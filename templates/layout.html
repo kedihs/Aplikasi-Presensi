@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}DigiGuru{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #f5f8fc;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 20px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            margin: 10px 0;
+        }
+
+        .sidebar ul li a {
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 10px;
+            display: block;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar ul li a:hover {
+            background-color: #1abc9c;
+        }
+
+        .main {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h2>📘 DigiGuru</h2>
+            <p style="color:#ccc; font-size: 13px; margin-top:-10px;">Tahun Ajaran: {{ tahun }}</p>
+            
+            <ul>
+                <li><a href="/">🏠 Dashboard</a></li>
+                <li><a href="/rekap_mingguan">📆 Rekap Presensi</a></li>
+                <li><a href="/scan">📸 Scan Presensi</a></li>
+                <li>
+                    <details>
+                        <summary>📝 Master Data</summary>
+                        <ul style="margin-left: 10px;">
+                        <li><a href="/siswa">👨‍🎓 Daftar Siswa</a></li>
+                        <li><a href="/register">➕ Tambah Siswa</a></li>
+                        <li><a href="/mapel">📚 Data Mapel</a></li>
+                        </ul>
+                    </details>
+                </li>
+                                <li>
+                    <details>
+                        <summary>📝 Nilai Siswa</summary>
+                        <ul style="margin-left: 10px;">
+                        <li><a href="/nilai">➕ Input Nilai</a></li>
+                        <li><a href="/rekap_nilai">📝 Rekap Nilai</a></li>
+                        <li><a href="/nilai_sikap">📚 Nilai Sikap</a></li>
+
+                        </ul>
+                    </details>
+                </li>
+                <li><a href="/laporan">📄 Cetak Laporan</a></li>
+                <li><a href="https://www.canva.com/design/DAG1lREjrAY/E2Buw0fdIhW7NgNll6mtjw/view?utm_content=DAG1lREjrAY&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hf29a3efc72" target="_blank">📚 Materi</a></li>
+                <li><a href="/settings">⚙️ Settings</a></li>
+            </ul>
+           
+            <div class="sidebar-footer">
+                <hr>
+                    <p>&copy; 2025 by FourtySix</p>
+            </div>
+
+        </aside>
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+    <script>
+        function toggleDropdown() {
+        const dropdown = document.getElementById('profileDropdown');
+        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+    </script>
+
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+{% extends 'layout.html' %}
+{% block title %}Rekap Presensi{% endblock %}
+{% block content %}
+
+<style>
+  .rekap-dropdown {
+    width: 40px;
+    padding: 3px;
+    font-size: 14px;
+  }
+</style>
+
+<h2>📅 Rekap Presensi Mingguan</h2>
+
+<!-- Filter dan export -->
+<div class="dashboard-content" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+  
+  <!-- Form untuk TAMPILKAN -->
+  <form method="POST" class="filter-form" style="display: flex; align-items: center; gap: 10px;">
+    <label for="kelas">Kelas:</label>
+    <select name="kelas" id="kelas">
+      {% for kelas in kelas_list %}
+        <option value="{{ kelas }}" {% if kelas == selected_kelas %}selected{% endif %}>{{ kelas }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="semester">Semester:</label>
+    <select name="semester" id="semester">
+      <option value="1" {% if selected_semester == 1 %}selected{% endif %}>1 (Juli - Des)</option>
+      <option value="2" {% if selected_semester == 2 %}selected{% endif %}>2 (Jan - Juni)</option>
+    </select>
+
+    <button type="submit" class="btn-blue">Tampilkan</button>
+  </form>
+
+  <!-- Form untuk EXPORT -->
+  <form method="POST" action="/export_rekap_mingguan">
+    <input type="hidden" name="kelas" value="{{ selected_kelas }}">
+    <input type="hidden" name="semester" value="{{ selected_semester }}">
+    <button type="submit" class="btn-blue">📤 Export Excel</button>
+  </form>
+
+</div>
+
+<!-- Tabel rekap -->
+<table>
+  <thead>
+    <tr>
+      <th>Nama</th>
+      {% for bulan in bulan_range %}
+        <th colspan="5">{{ bulan_nama[bulan] }}</th>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th></th>
+      {% for bulan in bulan_range %}
+        {% for i in range(1, 6) %}
+          <th>M{{ i }}</th>
+        {% endfor %}
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for siswa in siswa_list %}
+    <tr>
+      <td>{{ siswa.nama }}</td>
+      {% for bulan in bulan_range %}
+        {% for minggu in range(1, 6) %}
+          {% set status = data_presensi[siswa.id_siswa][bulan][minggu|string] %}
+          <td>
+            {% if status == '✅' %}
+              ✅
+            {% else %}
+              <select name="status_{{ siswa.id_siswa }}_{{ bulan }}_{{ minggu }}" class="rekap-dropdown"
+                onchange="updateKeterangan('{{ siswa.id_siswa }}', '{{ bulan }}', '{{ minggu }}', this)">
+                <option value="" {% if status == '' %}selected{% endif %}>-</option>
+                <option value="✅" {% if status == '✅' %}selected{% endif %}>✅</option>
+                <option value="i" {% if status == 'i' %}selected{% endif %}>i</option>
+                <option value="s" {% if status == 's' %}selected{% endif %}>s</option>
+                <option value="a" {% if status == 'a' %}selected{% endif %}>a</option>
+                <option value="L" {% if status == 'L' %}selected{% endif %}>Libur/Event</option>
+              </select>
+            {% endif %}
+          </td>
+        {% endfor %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+function updateKeterangan(id_siswa, bulan, minggu, select) {
+  const status = select.value;
+
+  fetch('/rekap_mingguan/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id_siswa: id_siswa,
+      bulan: bulan,
+      minggu: minggu,
+      status: status
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (!data.success) alert("Gagal memperbarui keterangan");
+  });
+}
+</script>
+
+{% endblock %}

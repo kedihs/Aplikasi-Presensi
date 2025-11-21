@@ -1,0 +1,64 @@
+{% extends 'layout.html' %}
+{% block title %}Penilaian Sikap{% endblock %}
+{% block content %}
+<h2>📝 Input Penilaian Sikap</h2>
+
+<form method="GET" action="/nilai_sikap" style="margin-bottom: 15px;">
+    <label>Kelas:</label>
+    <select name="kelas" onchange="this.form.submit()">
+        {% for kls in kelas_list %}
+            <option value="{{ kls }}" {% if kls == selected_kelas %}selected{% endif %}>{{ kls }}</option>
+        {% endfor %}
+    </select>
+
+    &nbsp;&nbsp;
+    <label>Semester:</label>
+    <select name="semester" onchange="this.form.submit()">
+        <option value="1" {% if selected_semester == 1 %}selected{% endif %}>Semester 1</option>
+        <option value="2" {% if selected_semester == 2 %}selected{% endif %}>Semester 2</option>
+    </select>
+</form>
+
+{% if siswa_list %}
+<form method="POST" action="/nilai_sikap/save">
+    <input type="hidden" name="kelas" value="{{ selected_kelas }}">
+    <input type="hidden" name="semester" value="{{ selected_semester }}">
+    <table border="1" cellpadding="5" cellspacing="0">
+        <tr>
+            <th>Nama Siswa</th>
+            <th>Sikap Spiritual</th>
+            <th>Sikap Sosial</th>
+            <th>Deskripsi</th>
+        </tr>
+        {% for s in siswa_list %}
+        <tr>
+            <td>{{ s.nama }}</td>
+            <td>
+                <select name="spiritual_{{ s.id_siswa }}">
+                    <option value="" {% if not nilai_map[s.id_siswa].sikap_spiritual %}selected{% endif %}>-- Pilih --</option>
+                    {% for pred in ['SB', 'B', 'C', 'K'] %}
+                        <option value="{{ pred }}" {% if nilai_map[s.id_siswa].sikap_spiritual == pred %}selected{% endif %}>{{ pred }}</option>
+                    {% endfor %}
+                </select>
+            </td>
+            <td>
+                <select name="sosial_{{ s.id_siswa }}">
+                    <option value="" {% if not nilai_map[s.id_siswa].sikap_sosial %}selected{% endif %}>-- Pilih --</option>
+                    {% for pred in ['SB', 'B', 'C', 'K'] %}
+                        <option value="{{ pred }}" {% if nilai_map[s.id_siswa].sikap_sosial == pred %}selected{% endif %}>{{ pred }}</option>
+                    {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input type="text" name="deskripsi_{{ s.id_siswa }}" value="{{ nilai_map[s.id_siswa].deskripsi or '' }}">
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <button type="submit">💾 Simpan Penilaian Sikap</button>
+</form>
+{% else %}
+<p><i>Pilih kelas dan semester untuk menampilkan siswa.</i></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'layout.html' %}
+{% block title %}Tambah Siswa{% endblock %}
+{% block content %}
+
+<!-- Tambah font modern -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body, input, button {
+    font-family: 'Inter', sans-serif;
+  }
+
+  .page-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 30px;
+    gap: 40px;
+  }
+
+  .main-section {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 40px;
+    max-width: 1200px;
+    width: 100%;
+  }
+
+  .form-box {
+    flex: 1;
+    padding-right: 20px;
+  }
+
+  .form-box input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+
+  .form-box button {
+    width: 100%;
+    padding: 12px;
+    background-color: #3498db;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .camera-box {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+  }
+
+  .camera-box video {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+  }
+
+  .camera-box img.frame-overlay {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .divider-vertical {
+    width: 1px;
+    background-color: #ccc;
+  }
+
+  .import-section {
+    max-width: 800px;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .import-section h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .import-section input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+
+  .import-section button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    background-color: #2ecc71;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h1::before {
+    content: "📷";
+    font-size: 28px;
+  }
+
+</style>
+
+<div class="page-container">
+  <h1>Tambah Siswa</h1>
+
+  <div class="main-section">
+    <!-- Form -->
+    <div class="form-box">
+      <form id="form">
+        <label>ID Siswa</label>
+        <input type="text" id="id_siswa" required>
+
+        <label>Nama</label>
+        <input type="text" id="nama" required>
+
+        <label>Nama Panggilan</label>
+        <input type="text" id="nama_panggilan" required>
+
+        <label>Kelas</label>
+        <input type="text" id="kelas" required>
+
+        <button type="button" onclick="captureAndSend()">📸 Ambil Foto & Simpan</button>
+      </form>
+    </div>
+
+    <div class="divider-vertical"></div>
+
+    <!-- Kamera -->
+    <div class="camera-box">
+      <video id="video" autoplay></video>
+      <canvas id="canvas" width="512" height="384" style="display: none;"></canvas>
+      <img id="preview" width="160" style="display: none; margin-top: 10px;">
+    </div>
+  </div>
+
+  
+<script>
+  async function startCamera(videoElementId) {
+    try {
+      const video = document.getElementById(videoElementId);
+      const savedCameraId = localStorage.getItem('selectedCameraId');
+      let constraints = { video: true };
+
+      if (savedCameraId) {
+        constraints = { video: { deviceId: { exact: savedCameraId } } };
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      video.srcObject = stream;
+    } catch (error) {
+      alert("🚫 Kamera tidak tersedia: " + error.message);
+    }
+  }
+
+  startCamera('video');
+
+  function captureAndSend() {
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const video = document.getElementById("video");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const imageData = canvas.toDataURL("image/jpeg");
+    const preview = document.getElementById("preview");
+    preview.src = imageData;
+    preview.style.display = "inline";
+
+    const id_siswa = document.getElementById("id_siswa").value.trim();
+    const nama = document.getElementById("nama").value.trim();
+    const nama_panggilan = document.getElementById("nama_panggilan").value.trim();
+    const kelas = document.getElementById("kelas").value.trim();
+
+    if (!id_siswa || !nama || !kelas || !nama_panggilan) {
+      alert("⚠️ Semua field harus diisi!");
+      return;
+    }
+
+    fetch("/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id_siswa, nama, nama_panggilan, kelas, image: imageData
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message);
+      if (data.message.includes("berhasil")) {
+        window.location.href = "/siswa";
+      }
+    })
+    .catch(err => alert("❌ Gagal menyimpan data siswa!"));
+  }
+</script>
+
+{% endblock %}

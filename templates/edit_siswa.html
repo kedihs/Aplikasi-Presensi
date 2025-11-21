@@ -1,0 +1,96 @@
+{% extends 'layout.html' %}
+{% block title %}Edit Siswa{% endblock %}
+{% block content %}
+
+<h1>✏️ Edit Data Siswa</h1>
+
+<div style="display: flex; gap: 40px;">
+  <!-- Form edit -->
+  <div>
+    <form onsubmit="return false;">
+      <label><strong>ID Siswa</strong></label><br>
+      <input type="text" value="{{ siswa.id_siswa }}" disabled><br>
+
+      <label>Nama Lengkap</label><br>
+      <input type="text" name="nama" value="{{ siswa.nama }}"><br>
+
+      <label>Nama Panggilan</label><br>
+      <input type="text" name="nama_panggilan" value="{{ siswa.nama_panggilan }}"><br>
+
+      <label>Kelas</label><br>
+      <input type="text" name="kelas" value="{{ siswa.kelas }}"><br><br>
+
+      <button class="btn-blue" onclick="submitForm()">Simpan Perubahan</button>
+      <a href="/siswa" class="btn-grey">← Kembali</a>
+    </form>
+  </div>
+
+  <!-- Kamera & Foto -->
+  <div>
+    <label>Foto Saat Ini:</label><br>
+    {% if siswa.foto_path %}
+      <img src="/{{ siswa.foto_path }}" width="150" style="border: 1px solid #ccc;"><br>
+    {% else %}
+      <i>Belum ada foto</i><br>
+    {% endif %}
+    
+    <br>
+    <label>Ambil Ulang Foto (opsional):</label><br>
+    <video id="video" autoplay width="320" height="240" style="border:1px solid #ccc;"></video><br>
+    <button onclick="ambilFoto()">📸 Ambil Foto</button>
+    <canvas id="canvas" width="320" height="240" style="display: none;"></canvas>
+  </div>
+</div>
+
+<p id="message" style="margin-top:20px;"></p>
+
+<script>
+  async function startCamera(videoElementId) {
+    try {
+      const video = document.getElementById(videoElementId);
+      const savedCameraId = localStorage.getItem('selectedCameraId');
+      let constraints = { video: true };
+
+      if (savedCameraId) {
+        constraints = { video: { deviceId: { exact: savedCameraId } } };
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      video.srcObject = stream;
+    } catch (error) {
+      alert("🚫 Kamera tidak bisa diakses: " + error.message);
+    }
+  }
+
+  startCamera('video');
+
+  let imageData = null;
+
+  function ambilFoto() {
+    const canvas = document.getElementById("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    imageData = canvas.toDataURL("image/jpeg");
+    document.getElementById("message").innerText = "📸 Foto berhasil diambil. Klik Simpan untuk menyimpan.";
+  }
+
+  function submitForm() {
+    const nama = document.querySelector('[name=nama]').value;
+    const kelas = document.querySelector('[name=kelas]').value;
+    const nama_panggilan = document.querySelector('[name=nama_panggilan]').value;
+
+    fetch(location.href, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nama, kelas, nama_panggilan, image: imageData })
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("message").innerText = data.message;
+      if (data.success) setTimeout(() => window.location.href = "/siswa", 1000);
+    });
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+{% block title %}Ubah Akun{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card shadow p-4" style="width: 100%; max-width: 480px;">
+    <h4 class="text-center mb-4"><i class="fas fa-user-cog me-2"></i>Ubah Akun</h4>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('ubah_akun') }}">
+      <div class="mb-3">
+        <label for="username" class="form-label">Username Baru</label>
+        <input type="text" class="form-control" id="username" name="username" value="{{ current_user['username'] }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password Baru (opsional)</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="password" name="password">
+          <span class="input-group-text">
+            <i class="fas fa-eye toggle-password" toggle="#password"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="confirm_password" class="form-label">Konfirmasi Password</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="confirm_password" name="confirm_password">
+          <span class="input-group-text">
+            <i class="fas fa-eye toggle-password" toggle="#confirm_password"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toggle visibility -->
+<script>
+  document.querySelectorAll('.toggle-password').forEach(icon => {
+    icon.addEventListener('click', function () {
+      const input = document.querySelector(this.getAttribute('toggle'));
+      if (input.type === "password") {
+        input.type = "text";
+        this.classList.remove("fa-eye");
+        this.classList.add("fa-eye-slash");
+      } else {
+        input.type = "password";
+        this.classList.remove("fa-eye-slash");
+        this.classList.add("fa-eye");
+      }
+    });
+  });
+</script>
+{% endblock %}

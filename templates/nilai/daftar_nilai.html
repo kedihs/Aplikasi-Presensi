@@ -1,0 +1,182 @@
+{% extends 'layout.html' %}
+{% block title %}Input Nilai{% endblock %}
+{% block content %}
+
+<h1>📝 Input Nilai Siswa</h1>
+
+<form method="GET" action="/nilai" style="margin-bottom: 20px;">
+  <label><strong>Kelas:</strong></label>
+  <select name="kelas" onchange="this.form.submit()">
+    {% for kls in kelas_list %}
+      <option value="{{ kls }}" {% if kls == selected_kelas %}selected{% endif %}>{{ kls }}</option>
+    {% endfor %}
+  </select>
+
+  &nbsp;&nbsp;
+
+  <label><strong>Mapel:</strong></label>
+  <select name="mapel" onchange="this.form.submit()">
+    {% for mapel in mapel_list %}
+      <option value="{{ mapel['id'] }}" {% if mapel['id'] == selected_mapel %}selected{% endif %}>{{ mapel['nama'] }}</option>
+    {% endfor %}
+  </select>
+
+  &nbsp;&nbsp;
+
+  <label><strong>Jenis Nilai:</strong></label>
+  <select name="jenis" onchange="this.form.submit()">
+    <option value="harian" {% if selected_jenis == 'harian' %}selected{% endif %}>Nilai Harian</option>
+    <option value="sumatif" {% if selected_jenis == 'sumatif' %}selected{% endif %}>Sumatif Harian</option>
+    <option value="pts" {% if selected_jenis == 'pts' %}selected{% endif %}>PTS</option>
+    <option value="pas" {% if selected_jenis == 'pas' %}selected{% endif %}>PAS</option>
+  </select>
+
+  {% if selected_jenis in ['harian', 'sumatif'] %}
+    &nbsp;&nbsp;
+    <label><strong>Bulan:</strong></label>
+    <select name="bulan" onchange="this.form.submit()">
+      {% for kode_bulan, nama_bulan in bulan_nama.items() %}
+        <option value="{{ kode_bulan }}" {% if kode_bulan == selected_bulan %}selected{% endif %}>{{ nama_bulan }}</option>
+      {% endfor %}
+    </select>
+  {% elif selected_jenis in ['pts', 'pas'] %}
+    &nbsp;&nbsp;
+    <label><strong>Semester:</strong></label>
+    <select name="semester" onchange="this.form.submit()">
+      <option value="1" {% if selected_semester == 1 %}selected{% endif %}>Semester 1</option>
+      <option value="2" {% if selected_semester == 2 %}selected{% endif %}>Semester 2</option>
+    </select>
+  {% endif %}
+</form>
+
+{% if siswa_list %}
+  {% if selected_jenis == 'harian' %}
+    <h3>📊 Nilai Harian - {{ bulan_nama[selected_bulan] }}</h3>
+    <table border="1" cellpadding="5" cellspacing="0">
+      <tr>
+        <th>Nama Siswa</th>
+        {% for i in range(1, 6) %}
+          <th>Minggu {{ i }}</th>
+        {% endfor %}
+      </tr>
+      {% for siswa in siswa_list %}
+      <tr>
+        <td>{{ siswa['nama'] }}</td>
+        {% for i in range(1, 6) %}
+          <td>
+            <input type="text" 
+                   value="{{ nilai_map[siswa['id_siswa']][i] if nilai_map[siswa['id_siswa']][i] is defined else '' }}"
+                   style="width: 50px;"
+                   onchange="simpanNilaiMingguan('{{ siswa['id_siswa'] }}', {{ i }}, this.value)">
+          </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+
+  {% elif selected_jenis == 'sumatif' %}
+    <h3>📊 Nilai Sumatif Bulan {{ bulan_nama[selected_bulan] }}</h3>
+    <table border="1" cellpadding="5" cellspacing="0">
+      <tr><th>Nama Siswa</th><th>Nilai</th></tr>
+      {% for siswa in siswa_list %}
+      <tr>
+        <td>{{ siswa['nama'] }}</td>
+        <td>
+          <input type="text"
+                 value="{{ nilai_map[siswa['id_siswa']]['nilai_sumatif'] or '' }}"
+                 style="width: 60px;"
+                 onchange="simpanNilai('{{ siswa['id_siswa'] }}', 'nilai_sumatif', this.value, '{{ selected_bulan }}')">
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+  {% elif selected_jenis == 'pts' %}
+    <h3>📊 Nilai PTS Semester {{ selected_semester }}</h3>
+    <table border="1" cellpadding="5" cellspacing="0">
+      <tr><th>Nama Siswa</th><th>Nilai</th></tr>
+      {% for siswa in siswa_list %}
+      <tr>
+        <td>{{ siswa['nama'] }}</td>
+        <td>
+          <input type="text"
+                 value="{{ nilai_map[siswa['id_siswa']]['nilai_pts'] or '' }}"
+                 style="width: 60px;"
+                 onchange="simpanNilai('{{ siswa['id_siswa'] }}', 'nilai_pts', this.value)">
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+  {% elif selected_jenis == 'pas' %}
+    <h3>📊 Nilai PAS Semester {{ selected_semester }}</h3>
+    <table border="1" cellpadding="5" cellspacing="0">
+      <tr><th>Nama Siswa</th><th>Nilai</th></tr>
+      {% for siswa in siswa_list %}
+      <tr>
+        <td>{{ siswa['nama'] }}</td>
+        <td>
+          <input type="text"
+                 value="{{ nilai_map[siswa['id_siswa']]['nilai_pas'] or '' }}"
+                 style="width: 60px;"
+                 onchange="simpanNilai('{{ siswa['id_siswa'] }}', 'nilai_pas', this.value)">
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+{% else %}
+  <p><i>Tidak ada siswa di kelas ini.</i></p>
+{% endif %}
+
+<script>
+function simpanNilai(id_siswa, kolom, nilai, bulan = null) {
+  const payload = {
+    id_siswa: id_siswa,
+    kode_mapel: {{ selected_mapel }},
+    semester: {{ selected_semester }},
+    [kolom]: nilai
+  };
+
+  // Kalau sumatif, kirim bulan
+  if (bulan !== null) {
+    payload.bulan = bulan;
+  }
+
+  fetch('/nilai/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(res => {
+    if (!res.success) {
+      alert("❌ Gagal menyimpan nilai.");
+    }
+  });
+}
+
+function simpanNilaiMingguan(id_siswa, minggu_ke, nilai) {
+  fetch('/nilai/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id_siswa: id_siswa,
+      kode_mapel: {{ selected_mapel }},
+      semester: {{ selected_semester }},
+      bulan: "{{ selected_bulan }}",
+      minggu_ke: minggu_ke,
+      nilai: nilai,
+      kolom: 'mingguan'
+    })
+  })
+  .then(res => res.json())
+  .then(res => {
+    if (!res.success) {
+      alert("❌ Gagal menyimpan nilai mingguan.");
+    }
+  });
+}
+</script>
+
+{% endblock %}
